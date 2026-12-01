@@ -1,0 +1,769 @@
+body {
+    margin: 0;
+    padding: 0;
+    background: #0a0a0a;
+    font-family: 'Arial', sans-serif;
+    overflow: hidden;
+}
+
+#container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+}
+
+#ui {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    color: white;
+    z-index: 100;
+    background: rgba(0,0,0,0.8);
+    padding: 20px;
+    border-radius: 15px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255,255,255,0.1);
+    max-width: 300px;
+}
+
+#controls {
+    position: fixed; /* 改为fixed定位，确保始终位于视口底部 */
+    bottom: 0; /* 紧贴底部 */
+    left: 0; /* 从左侧开始 */
+    right: 0; /* 延伸到右侧 */
+    width: 100%; /* 占满整个宽度 */
+    background: transparent; /* 完全透明背景 */
+    padding: 0; /* 调整内边距，上下减少，左右保持 */
+    color: white;
+    z-index: 1000; /* 增加z-index确保在最上层 */
+    border: none; /* 移除边框 */
+    box-shadow: none; /* 移除阴影 */
+    margin: 0; /* 移除外边距 */
+}
+
+/* 为时间进度标签添加样式 */
+#controls label {
+    display: block; /* 使其成为块级元素 */
+    position: relative; /* 改为相对定位 */
+    margin-bottom: 10px; /* 与下方滑块保持距离 */
+    margin-left: 0; /* 左对齐，与进度条前端对齐 */
+    z-index: 1010;
+    white-space: nowrap; /* 防止文本换行 */
+    text-align: left; /* 左对齐 */
+    padding-left: 0; /* 移除左内边距 */
+}
+
+/* 添加timeline-header布局样式 */
+.timeline-header {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-bottom: 5px;
+    width: 100%;
+    position: relative;
+    z-index: 1010;
+    background-color: rgba(0, 0, 0, 0.7);
+    padding: 5px 0;
+}
+
+/* 调整时间进度标签样式 */
+.time-progress-label {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-left: 15px; /* 与按钮保持一定距离 */
+    white-space: nowrap; /* 防止文本换行 */
+}
+
+/* 修改滑块容器样式 */
+.slider-container {
+    margin: 0;
+    position: relative;
+    z-index: 1001;
+    max-width: 100%;
+    margin-left: auto;
+    margin-right: auto;
+    padding-top: 0;
+    background-color: rgba(0, 0, 0, 0.7);
+}
+
+/* 修改滑块行样式 */
+.slider-row {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    position: relative;
+    z-index: 1001;
+    padding-left: 0;
+    width: 100%;
+}
+
+/* 修改控制按钮样式使其在左侧显示并包含时间进度标签 */
+.control-buttons {
+    display: flex;
+    gap: 8px;
+    margin-left: 15px; /* 添加左侧边距 */
+    position: relative;
+    z-index: 1010;
+    flex-shrink: 0;
+    align-self: center;
+    align-items: center; /* 确保按钮和标签垂直居中对齐 */
+}
+
+/* 修改控制按钮的样式 */
+.control-btn {
+    background: rgba(0, 0, 0, 0.7); /* 半透明黑色背景 */
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    color: white;
+    padding: 5px; /* 减小内边距 */
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 16px; /* 减小字体大小 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px; /* 减小最小宽度 */
+    height: 30px; /* 减小高度 */
+    box-shadow: 0 0 10px rgba(0, 0, 0, 0.5); /* 添加阴影 */
+    margin-top: 0; /* 移除顶部外边距 */
+}
+
+.control-btn:hover {
+    background: rgba(0, 0, 0, 0.9);
+    transform: translateY(-2px);
+    border-color: rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+}
+
+/* 季节标签样式 */
+#seasonLabels {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 50;
+}
+
+.season-label {
+    position: absolute;
+    font-size: 16px;
+    font-weight: bold;
+    text-shadow: 0 0 8px rgba(0,0,0,0.9), 0 0 12px rgba(0,0,0,0.6);
+    pointer-events: none;
+    transition: all 0.1s ease;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: #ffffff;
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 0 15px rgba(255, 255, 255, 0.15), 0 0 20px rgba(0, 0, 0, 0.7);
+    z-index: 100;
+}
+
+/* 为不同季节添加不同颜色 */
+#season-label-春分 {
+    color: #66cc66;
+    border-color: rgba(102, 204, 102, 0.6);
+    box-shadow: 0 0 15px rgba(102, 204, 102, 0.3), 0 0 20px rgba(0, 0, 0, 0.7);
+}
+
+#season-label-夏至 {
+    color: #cc6666;
+    border-color: rgba(204, 102, 102, 0.6);
+    box-shadow: 0 0 15px rgba(204, 102, 102, 0.3), 0 0 20px rgba(0, 0, 0, 0.7);
+}
+
+#season-label-秋分 {
+    color: #ddaa44;
+    border-color: rgba(221, 170, 68, 0.6);
+    box-shadow: 0 0 15px rgba(221, 170, 68, 0.3), 0 0 20px rgba(0, 0, 0, 0.7);
+}
+
+#season-label-冬至 {
+    color: #6699cc;
+    border-color: rgba(102, 153, 204, 0.6);
+    box-shadow: 0 0 15px rgba(102, 153, 204, 0.3), 0 0 20px rgba(0, 0, 0, 0.7);
+}
+
+/* 节气标签容器 */
+#termLabels {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 60;
+}
+
+/* 节气标签样式 */
+.term-label {
+    position: absolute;
+    font-size: 20px;
+    font-weight: bold;
+    text-shadow: 0 0 10px rgba(255,255,255,0.5), 0 0 15px rgba(255,255,255,0.3);
+    pointer-events: none;
+    transition: all 0.2s ease;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    padding: 6px 12px;
+    border-radius: 10px;
+    background-color: rgba(0, 0, 0, 0.8);
+    border: 2px solid rgba(255, 255, 255, 0.8);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3), 0 0 15px rgba(255, 255, 255, 0.2);
+    z-index: 100;
+    letter-spacing: 1px;
+    color: #ffffff !important; /* 确保文字颜色为白色 */
+    filter: brightness(1.3); /* 增加整体亮度 */
+}
+
+/* 节气按颜色分类 - 更新为更柔和的颜色 */
+.term-label[style*="66cc66"] {
+    /* 春季节气 */
+    border-color: rgba(102, 204, 102, 0.4);
+    box-shadow: 0 0 10px rgba(102, 204, 102, 0.2), 0 0 15px rgba(0, 0, 0, 0.6);
+}
+
+/* 为时间滑块添加节气标记样式 */
+.slider-timeline-container {
+    position: relative;
+    width: 100%;
+    margin: 0; /* 减少上下外边距 */
+    flex: 1; /* 添加flex属性使容器能够占满可用空间 */
+    padding-bottom: 70px; /* 增加底部空间，为节气名称留出更多空间 */
+    z-index: 1002; /* 确保在最上层 */
+    margin-left: 0; /* 移除左边距，使其与控制按钮对齐 */
+    pointer-events: auto; /* 确保容器可以接收鼠标事件 */
+}
+
+/* 调整时间轴标记的样式 */
+.timeline-marker {
+    position: absolute;
+    width: 2px; /* 增加宽度 */
+    height: 10px; /* 调整高度 */
+    background-color: rgba(255, 255, 255, 0.9); /* 增加不透明度 */
+    top: -3px; /* 调整位置 */
+    transform: translateX(-50%);
+    border-radius: 1px;
+    cursor: pointer; /* 添加指针样式 */
+    transition: height 0.2s ease, background-color 0.2s ease;
+    pointer-events: auto; /* 明确启用鼠标事件 */
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.8); /* 添加阴影 */
+    z-index: 1007; /* 确保在滑块层上方，以便能接收点击 */
+}
+
+/* 特殊节气标记 - 修改为与普通节气一致 */
+.timeline-marker.special {
+    height: 10px; /* 与普通节气相同的高度 */
+    width: 2px; /* 与普通节气相同的宽度 */
+    top: -3px; /* 与普通节气相同的位置 */
+    background-color: rgba(255, 255, 255, 0.9); /* 与普通节气相同的不透明度 */
+    box-shadow: 0 0 3px rgba(0, 0, 0, 0.8); /* 与普通节气相同的阴影 */
+}
+
+/* 主要节气的标签始终显示 - 修改为与普通节气一致 */
+.timeline-marker.special .timeline-label {
+    opacity: 0; /* 默认隐藏，与普通节气一致 */
+    font-weight: normal; /* 与普通节气一致 */
+    font-size: 14px; /* 与普通节气一致 */
+    text-shadow: 0 0 5px rgba(0, 0, 0, 0.7);
+}
+
+
+
+.term-label[style*="cc6666"] {
+    /* 夏季节气 */
+    border-color: rgba(204, 102, 102, 0.4);
+    box-shadow: 0 0 10px rgba(204, 102, 102, 0.2), 0 0 15px rgba(0, 0, 0, 0.6);
+}
+
+.term-label[style*="ddaa44"] {
+    /* 秋季节气 */
+    border-color: rgba(221, 170, 68, 0.4);
+    box-shadow: 0 0 10px rgba(221, 170, 68, 0.2), 0 0 15px rgba(0, 0, 0, 0.6);
+}
+
+.term-label[style*="6699cc"] {
+    /* 冬季节气 */
+    border-color: rgba(102, 153, 204, 0.4);
+    box-shadow: 0 0 10px rgba(102, 153, 204, 0.2), 0 0 15px rgba(0, 0, 0, 0.6);
+}
+
+.info-text {
+    font-size: 14px;
+    line-height: 1.4;
+    margin: 5px 0;
+}
+
+/* 图例样式 */
+.legend {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 180px;
+    background-color: rgba(0, 0, 0, 0.9);
+    border-radius: 0px;
+    border: none;
+    padding: 15px;
+    z-index: 150;
+    box-shadow: none;
+}
+
+.legend h4 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #ffffff;
+    font-size: 16px;
+    text-align: left;
+    font-weight: bold;
+}
+
+.legend-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    font-size: 14px;
+    color: #ffffff;
+}
+
+.legend-color {
+    display: inline-block;
+    width: 40px;
+    height: 3px;
+    margin-right: 15px;
+    border-radius: 0;
+}
+
+/* 新增样式 - 展开/折叠按钮 */
+
+
+
+
+/* 修改太阳轨迹容器位置，避免与新添加的UI组件重叠 */
+.sun-trajectory-container {
+    position: absolute;
+    top: 480px;
+    right: 20px;
+    width: 320px;
+    background: rgba(0,0,0,0.8);
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 20px;
+    color: white;
+    z-index: 100;
+}
+
+.sun-trajectory-container h4 {
+    margin-top: 0;
+    margin-bottom: 15px;
+    color: #ffd700;
+    text-align: center;
+    font-size: 16px;
+}
+
+.trajectory-chart-container {
+    margin-bottom: 15px;
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.current-position-info {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.info-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.status-description {
+    padding: 10px;
+    background: rgba(0,100,200,0.2);
+    border-radius: 10px;
+    border: 1px solid rgba(100,150,255,0.3);
+    font-size: 13px;
+    text-align: center;
+    margin-top: 10px;
+}
+
+/* 操作提示样式 */
+.controls-hint {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 20px;
+    border-radius: 15px;
+    z-index: 1000;
+    text-align: center;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(5px);
+    transition: opacity 1s ease;
+}
+
+.hint-content {
+    max-width: 300px;
+}
+
+.hint-content h4 {
+    margin-top: 0;
+    color: #ffd700;
+    font-size: 18px;
+    margin-bottom: 10px;
+}
+
+.hint-content p {
+    margin: 8px 0;
+    font-size: 14px;
+    line-height: 1.4;
+}
+
+/* 节气信息提示弹窗 */
+.term-info-popup {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 200;
+    background: rgba(0, 0, 0, 0.85);
+    color: white;
+    padding: 0;
+    border-radius: 15px;
+    box-shadow: 0 0 30px rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    width: 400px;
+    max-width: 90vw;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    backdrop-filter: blur(10px);
+}
+
+.popup-header {
+    padding: 15px 20px;
+    background: rgba(255, 215, 0, 0.3);
+    color: white;
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    border-top-left-radius: 14px;
+    border-top-right-radius: 14px;
+    border-bottom: 1px solid rgba(255, 215, 0, 0.4);
+    text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+}
+
+.popup-content {
+    padding: 20px;
+    line-height: 1.6;
+    font-size: 16px;
+}
+
+.popup-content p {
+    margin: 10px 0;
+} 
+
+/* 为节气标记添加下方文字标签的样式 */
+.timeline-label {
+    position: absolute;
+    top: 30px; /* 增加顶部距离，让节气名称与进度条距离更远 */
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 14px; /* 稍微减小字体大小 */
+    color: rgba(255, 255, 255, 1); /* 完全不透明 */
+    white-space: nowrap;
+    text-align: center;
+    pointer-events: none;
+    opacity: 1; /* 完全不透明 */
+    transition: opacity 0.3s ease;
+    display: flex; /* 使用flex布局实现垂直排列 */
+    flex-direction: column; /* 垂直排列 */
+    line-height: 1.1; /* 减小行高 */
+    font-weight: normal; /* 确保默认字体不加粗 */
+    text-shadow: 0 0 5px rgba(0, 0, 0, 1), 0 0 10px rgba(0, 0, 0, 1), 0 0 15px rgba(0, 0, 0, 1); /* 增强文字阴影 */
+    z-index: 1006; /* 确保在最上层 */
+}
+
+/* 增强时间轴标签的可见度 */
+.timeline-label span {
+    display: block;
+    font-size: 14px; /* 调整字体大小 */
+    line-height: 1; /* 减小行高 */
+    text-shadow: 0 0 5px rgba(0, 0, 0, 1), 0 0 10px rgba(0, 0, 0, 1), 0 0 15px rgba(0, 0, 0, 1); /* 增强文字阴影 */
+    color: white; /* 确保文字颜色为白色 */
+    z-index: 1007; /* 确保在最上层 */
+}
+
+/* 主要节气的标签始终显示 */
+.timeline-marker.special .timeline-label {
+    opacity: 1;
+    font-weight: normal; /* 移除加粗效果 */
+    font-size: 15px; /* 设置字体大小为15px */
+    text-shadow: 0 0 5px rgba(0, 0, 0, 0.7);
+}
+
+/* 删除交错排列的样式，统一高度 */
+/* 删除以下样式，使所有标签位置一致 */
+.timeline-marker:nth-child(odd) .timeline-label {
+    top: 30px; /* 增加顶部距离 */
+}
+
+.timeline-marker:nth-child(even) .timeline-label {
+    top: 30px; /* 增加顶部距离 */
+}
+
+/* 按照季节交错排列标签，避免重叠 - 修改为统一高度 */
+/* 春季节气标签 */
+.timeline-marker.spring.special:nth-of-type(4n+1) .timeline-label {
+    transform: translateX(-50%) translateY(0);
+    top: 30px;
+}
+.timeline-marker.spring.special:nth-of-type(4n+3) .timeline-label {
+    transform: translateX(-50%) translateY(0);
+    top: 30px;
+}
+
+/* 夏季节气标签 */
+.timeline-marker.summer.special:nth-of-type(4n) .timeline-label {
+    transform: translateX(-50%) translateY(0);
+    top: 30px;
+}
+.timeline-marker.summer.special:nth-of-type(4n+2) .timeline-label {
+    transform: translateX(-50%) translateY(0);
+    top: 30px;
+}
+
+/* 秋季节气标签 */
+.timeline-marker.autumn.special:nth-of-type(4n+1) .timeline-label {
+    transform: translateX(-50%) translateY(0);
+    top: 30px;
+}
+.timeline-marker.autumn.special:nth-of-type(4n+3) .timeline-label {
+    transform: translateX(-50%) translateY(0);
+    top: 30px;
+}
+
+/* 冬季节气标签 */
+.timeline-marker.winter.special:nth-of-type(4n) .timeline-label {
+    transform: translateX(-50%) translateY(0);
+    top: 30px;
+}
+.timeline-marker.winter.special:nth-of-type(4n+2) .timeline-label {
+    transform: translateX(-50%) translateY(0);
+    top: 30px;
+}
+
+.timeline-marker:hover {
+    height: 12px;
+    background-color: rgba(255, 255, 255, 1);
+}
+
+.timeline-marker-tooltip {
+    position: absolute;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 12px;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+    pointer-events: none;
+    z-index: 100;
+}
+
+.timeline-marker:hover .timeline-marker-tooltip {
+    opacity: 1;
+}
+
+/* 为不同季节的节气设置不同颜色 */
+.timeline-marker.spring {
+    background-color: rgba(102, 204, 102, 0.8);
+}
+
+.timeline-marker.summer {
+    background-color: rgba(204, 102, 102, 0.8);
+}
+
+.timeline-marker.autumn {
+    background-color: rgba(221, 170, 68, 0.8);
+}
+
+.timeline-marker.winter {
+    background-color: rgba(102, 153, 204, 0.8);
+}
+
+/* 鼠标悬停时显示标签 */
+.timeline-marker:hover .timeline-label {
+    opacity: 1;
+    color: white;
+    z-index: 110;
+    text-shadow: 0 0 5px rgba(0, 0, 0, 1), 0 0 10px rgba(0, 0, 0, 1), 0 0 15px rgba(0, 0, 0, 1);
+    transform: translateX(-50%) scale(1.1); /* 稍微放大 */
+} 
+
+/* 为不同季节的标签设置不同颜色 */
+.timeline-marker.spring .timeline-label {
+    color: rgba(102, 204, 102, 1); /* 春季：绿色 */
+    text-shadow: 0 0 5px rgba(0, 0, 0, 1), 0 0 10px rgba(0, 0, 0, 1), 0 0 15px rgba(0, 0, 0, 1);
+}
+
+.timeline-marker.summer .timeline-label {
+    color: rgba(204, 102, 102, 1); /* 夏季：红色 */
+    text-shadow: 0 0 5px rgba(0, 0, 0, 1), 0 0 10px rgba(0, 0, 0, 1), 0 0 15px rgba(0, 0, 0, 1);
+}
+
+.timeline-marker.autumn .timeline-label {
+    color: rgba(221, 170, 68, 1); /* 秋季：黄色 */
+    text-shadow: 0 0 5px rgba(0, 0, 0, 1), 0 0 10px rgba(0, 0, 0, 1), 0 0 15px rgba(0, 0, 0, 1);
+}
+
+.timeline-marker.winter .timeline-label {
+    color: rgba(102, 153, 204, 1); /* 冬季：蓝色 */
+    text-shadow: 0 0 5px rgba(0, 0, 0, 1), 0 0 10px rgba(0, 0, 0, 1), 0 0 15px rgba(0, 0, 0, 1);
+} 
+
+#timelineMarkers {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    pointer-events: auto; /* 显式设置为auto，允许鼠标事件 */
+    z-index: 1006;
+} 
+
+
+
+.info-panel {
+    margin-top: 15px;
+    padding: 15px;
+    background: rgba(0,100,200,0.2);
+    border-radius: 10px;
+    border: 1px solid rgba(100,150,255,0.3);
+    height: 72px; /* 固定高度为三行 */
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+}
+
+#term-description {
+    line-height: 1.5;
+    font-size: 14px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3; /* 限制为三行 */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    width: 100%;
+    text-align: center;
+} 
+
+/* 恢复增强标签文字的可见度 */
+label {
+    text-shadow: 0 0 5px rgba(0, 0, 0, 1), 0 0 10px rgba(0, 0, 0, 1); /* 增强文字阴影 */
+    font-weight: 600; /* 加粗 */
+    z-index: 1001;
+    color: white; /* 确保文字颜色为白色 */
+    font-size: 14px; /* 减小字体大小 */
+    margin-right: 5px; /* 减少右边距 */
+}
+
+/* 恢复增强高亮文字的可见度 */
+.highlight {
+    color: #ffd700;
+    font-weight: bold;
+    text-shadow: 0 0 5px rgba(0, 0, 0, 1), 0 0 10px rgba(0, 0, 0, 1); /* 增强文字阴影 */
+    z-index: 1001;
+    font-size: 14px; /* 减小字体大小 */
+    margin-left: 3px; /* 减少左边距 */
+}
+
+/* 恢复为滑块添加更明显的样式 */
+.slider {
+    flex: 1;
+    height: 10px; /* 增加高度，使滑块更容易选择 */
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)); /* 渐变背景 */
+    border: 1px solid rgba(255, 255, 255, 0.7); /* 增加边框可见度 */
+    border-radius: 5px; /* 增加圆角 */
+    outline: none;
+    margin-right: 10px;
+    width: 100%; /* 确保滑块占满容器宽度 */
+    position: relative; /* 确保能正确定位标记 */
+    z-index: 1010; /* 确保滑块在标记上方 */
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.2); /* 添加发光效果 */
+    margin-left: 0; /* 移除左边距 */
+    pointer-events: auto; /* 确保滑块可以接收鼠标事件 */
+    cursor: pointer; /* 添加指针样式 */
+    -webkit-appearance: none; /* 移除默认样式 */
+    appearance: none; /* 标准 */
+} 
+
+/* 特别为滑块的滑动旋钮添加样式，确保其可见度和可交互性 */
+.slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px; /* 增大尺寸 */
+    height: 16px; /* 增大尺寸 */
+    background: #ffffff; /* 设置为白色 */
+    border-radius: 50%; /* 圆形 */
+    border: 2px solid rgba(255, 215, 0, 0.9); /* 金色边框 */
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.6); /* 发光效果 */
+    cursor: pointer; /* 指针样式 */
+    z-index: 1015; /* 确保在最上层 */
+    position: relative; /* 相对定位 */
+}
+
+.slider::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    background: #ffffff;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 215, 0, 0.9);
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.6);
+    cursor: pointer;
+    z-index: 1015;
+    position: relative;
+} 
+
+/* 手势控制相关样式 */
+#handtrack-canvas {
+    display: none;
+    transition: opacity 0.3s ease-in-out;
+}
+
+#handtrack-panel {
+    transition: all 0.3s ease-in-out;
+    box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+}
+
+#handtrack-panel button {
+    transition: all 0.2s ease-in-out;
+}
+
+#handtrack-panel button:hover {
+    transform: scale(1.05);
+    box-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+#handtrack-tips {
+    line-height: 1.3;
+}
+
+#handtrack-tips p {
+    margin: 5px 0;
+} 

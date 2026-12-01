@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>地球平面图</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 20px;
+            background-color: #000;
+            color: #fff;
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+        .container {
+            position: relative;
+            margin-bottom: 20px;
+        }
+        canvas {
+            border: 1px solid #333;
+            background-color: #001133;
+        }
+        h1 {
+            margin-bottom: 20px;
+        }
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            gap: 20px;
+        }
+        button {
+            padding: 8px 16px;
+            font-size: 16px;
+            cursor: pointer;
+            background: #333;
+            color: white;
+            border: 1px solid #555;
+            border-radius: 4px;
+        }
+        button:hover {
+            background: #444;
+        }
+        .info {
+            margin-top: 20px;
+            max-width: 800px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <h1>地球平面图</h1>
+    <div class="container">
+        <canvas id="earthCanvas" width="800" height="500"></canvas>
+    </div>
+    <div class="controls">
+        <button id="rotateButton">旋转地球</button>
+        <button id="resetButton">重置</button>
+    </div>
+    <div class="info">
+        <p>此图展示了地球平面投影，包含11条经线</p>
+    </div>
+
+    <script>
+        // 获取Canvas元素和上下文
+        const canvas = document.getElementById('earthCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // 地图参数
+        const width = canvas.width;
+        const height = canvas.height;
+        const mapCenterX = width / 2;
+        const mapCenterY = height / 2;
+        const mapWidth = width * 0.8;
+        const mapHeight = height * 0.8;
+        
+        // 动画参数
+        let rotation = 0;
+        let animationId = null;
+        let isRotating = false;
+
+        // 绘制整个地图
+        function drawMap() {
+            ctx.clearRect(0, 0, width, height);
+            
+            // 绘制地球背景
+            drawEarthBackground();
+            
+            // 绘制经线
+            drawLongitudeLines();
+            
+            // 绘制纬线
+            drawLatitudeLines();
+            
+            // 绘制赤道特殊标记
+            drawEquator();
+            
+            // 绘制标签
+            drawLabels();
+        }
+        
+        // 绘制地球背景
+        function drawEarthBackground() {
+            // 绘制大洲轮廓
+            ctx.beginPath();
+            ctx.fillStyle = '#004488';
+            ctx.ellipse(mapCenterX, mapCenterY, mapWidth / 2, mapHeight / 2, 0, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        // 绘制经线
+        function drawLongitudeLines() {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.lineWidth = 1;
+            
+            // 绘制11条经线
+            const numLines = 11;
+            const step = mapWidth / (numLines - 1);
+            
+            for (let i = 0; i < numLines; i++) {
+                const x = mapCenterX - mapWidth / 2 + i * step;
+                const adjustedX = (x + rotation * mapWidth / 360) % width;
+                
+                if (adjustedX < mapCenterX - mapWidth / 2 || adjustedX > mapCenterX + mapWidth / 2) {
+                    continue;
+                }
+                
+                ctx.beginPath();
+                ctx.moveTo(adjustedX, mapCenterY - mapHeight / 2);
+                ctx.lineTo(adjustedX, mapCenterY + mapHeight / 2);
+                ctx.stroke();
+                
+                // 在经线底部添加经度标签
+                const longitude = (i * 360 / (numLines - 1) - 180 + rotation) % 360;
+                const formattedLongitude = longitude > 180 ? longitude - 360 : longitude;
+                
+                ctx.fillStyle = 'white';
+                ctx.font = '12px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(`${Math.abs(formattedLongitude.toFixed(0))}°${formattedLongitude < 0 ? 'W' : 'E'}`, 
+                             adjustedX, mapCenterY + mapHeight / 2 + 20);
+            }
+        }
+        
+        // 绘制纬线
+        function drawLatitudeLines() {
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.lineWidth = 1;
+            
+            // 绘制9条纬线（包括两个极点）
+            const numLatLines = 9;
+            const latStep = mapHeight / (numLatLines - 1);
+            
+            for (let i = 0; i < numLatLines; i++) {
+                const y = mapCenterY - mapHeight / 2 + i * latStep;
+                
+                ctx.beginPath();
+                ctx.moveTo(mapCenterX - mapWidth / 2, y);
+                ctx.lineTo(mapCenterX + mapWidth / 2, y);
+                ctx.stroke();
+                
+                // 在纬线左侧添加纬度标签
+                const latitude = 90 - i * 180 / (numLatLines - 1);
+                
+                if (Math.abs(latitude) > 0) { // 避免显示0°N或0°S
+                    ctx.fillStyle = 'white';
+                    ctx.font = '12px Arial';
+                    ctx.textAlign = 'right';
+                    ctx.fillText(`${Math.abs(latitude.toFixed(0))}°${latitude < 0 ? 'S' : 'N'}`, 
+                                mapCenterX - mapWidth / 2 - 10, y + 4);
+                }
+            }
+            
+            // 特别标记赤道
+            const equatorY = mapCenterY;
+            ctx.strokeStyle = 'rgba(255, 255, 100, 0.8)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(mapCenterX - mapWidth / 2, equatorY);
+            ctx.lineTo(mapCenterX + mapWidth / 2, equatorY);
+            ctx.stroke();
+            
+            // 赤道标签
+            ctx.fillStyle = 'yellow';
+            ctx.font = '14px Arial';
+            ctx.textAlign = 'right';
+            ctx.fillText('赤道 0°', mapCenterX - mapWidth / 2 - 10, equatorY + 5);
+        }
+        
+        // 绘制赤道特殊标记
+        function drawEquator() {
+            const equatorY = mapCenterY;
+            
+            // 赤道线已在纬线函数中绘制，这里可以添加额外的标记
+            ctx.fillStyle = 'yellow';
+            ctx.beginPath();
+            ctx.arc(mapCenterX + mapWidth / 2 + 10, equatorY, 5, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        // 绘制标签和标题
+        function drawLabels() {
+            // 地图标题
+            ctx.fillStyle = 'white';
+            ctx.font = 'bold 20px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText('地球平面图', mapCenterX, 25);
+            
+            // 北极和南极标记
+            ctx.font = '14px Arial';
+            ctx.fillText('北极 90°N', mapCenterX, mapCenterY - mapHeight / 2 - 10);
+            ctx.fillText('南极 90°S', mapCenterX, mapCenterY + mapHeight / 2 + 30);
+            
+            // 经度标记（本初子午线和日期变更线）
+            ctx.textAlign = 'center';
+            const primeX = mapCenterX + ((-rotation + 180) % 360 / 360) * mapWidth - mapWidth / 2;
+            if (primeX >= mapCenterX - mapWidth / 2 && primeX <= mapCenterX + mapWidth / 2) {
+                ctx.fillStyle = 'lightgreen';
+                ctx.font = '14px Arial';
+                ctx.fillText('本初子午线', primeX, mapCenterY - mapHeight / 2 - 10);
+            }
+            
+            const datelineX = mapCenterX + ((180 - rotation) % 360 / 360) * mapWidth - mapWidth / 2;
+            if (datelineX >= mapCenterX - mapWidth / 2 && datelineX <= mapCenterX + mapWidth / 2) {
+                ctx.fillStyle = 'lightcoral';
+                ctx.font = '14px Arial';
+                ctx.fillText('日期变更线', datelineX, mapCenterY - mapHeight / 2 - 10);
+            }
+        }
+        
+        // 旋转函数
+        function rotate() {
+            rotation = (rotation + 1) % 360;
+            drawMap();
+            
+            if (isRotating) {
+                animationId = requestAnimationFrame(rotate);
+            }
+        }
+        
+        // 初始化
+        function init() {
+            drawMap();
+            
+            // 添加事件监听
+            document.getElementById('rotateButton').addEventListener('click', () => {
+                isRotating = !isRotating;
+                document.getElementById('rotateButton').textContent = isRotating ? '停止旋转' : '旋转地球';
+                
+                if (isRotating) {
+                    rotate();
+                } else if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+            });
+            
+            document.getElementById('resetButton').addEventListener('click', () => {
+                isRotating = false;
+                document.getElementById('rotateButton').textContent = '旋转地球';
+                
+                if (animationId) {
+                    cancelAnimationFrame(animationId);
+                }
+                
+                rotation = 0;
+                drawMap();
+            });
+        }
+        
+        // 启动应用
+        window.onload = init;
+    </script>
+</body>
+</html> 

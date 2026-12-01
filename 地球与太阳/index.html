@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>三维地球太阳节气模拟器</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <script type="module" src="scripts/lib/three.module.min.js"></script>
+    <script type="module" src="scripts/lib/OrbitControls.js"></script>
+    <script type="module" src="scripts/lib/tween.module.js"></script>
+    <!-- 添加Handtrack.js库 -->
+    <script src="https://cdn.jsdelivr.net/npm/handtrackjs/dist/handtrack.min.js"></script>
+</head>
+<body>
+    <div id="container">
+        <div id="ui">
+            <h3 style="margin-top: 0; color: #ffd700;">🌍 三维地球节气模拟器</h3>
+            <div class="info-text">
+                <div>当前节气: <span id="current-term" class="highlight">春分</span></div>
+                <div>日期: <span id="current-date" class="highlight">3月21日</span></div>
+                <div>太阳直射点: <span id="sun-position" class="highlight">赤道</span></div>
+                <div>太阳高度角: <span id="sun-angle" class="highlight">66.5°</span></div>
+            </div>
+            <div class="info-panel">
+                <div id="term-description">春分：昼夜等长，太阳直射赤道，春季开始。阳气上升，自然界阴阳平衡。</div>
+            </div>
+        </div>
+
+        <!-- 添加图例说明 -->
+        <div class="legend">
+            <h4>图例说明</h4>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #ffff00;"></div>
+                <span>极昼区域</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #0000ff;"></div>
+                <span>极夜区域</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #ffb6c1;"></div>
+                <span>北回归线(23°26′N)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #00ff00;"></div>
+                <span>南回归线(23°26′S)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #ffffff;"></div>
+                <span>赤道(0°)</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-color" style="background-color: #ffcc00;"></div>
+                <span>黄道平面</span>
+            </div>
+        </div>
+
+        <div id="controls">
+            <div class="slider-container">
+                <div class="timeline-header">
+                    <div class="control-buttons">
+                        <button id="playPause" class="control-btn">⏸️</button>
+                        <button id="reset" class="control-btn">🔄</button>
+                        <div class="time-progress-label">
+                            <label>时间进度 (一年): <span id="dayOfYear" class="highlight">第1天</span></label>
+                        </div>
+                    </div>
+                </div>
+                <div class="slider-row">
+                    <div class="slider-timeline-container">
+                        <input type="range" id="timeSlider" class="slider" min="0" max="365" value="80" step="1">
+                        <div id="timelineMarkers"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 节气标签 -->
+        <div id="termLabels"></div>
+    </div>
+
+    <!-- 脚本引用 -->
+    <script type="module" src="scripts/data.js"></script>
+    <script type="module" src="scripts/scene.js"></script>
+    <script type="module" src="scripts/earth.js"></script>
+    <script type="module" src="scripts/sun.js"></script>
+    <script type="module" src="scripts/controls.js"></script>
+    <script type="module" src="scripts/chart.js"></script>
+    <script type="module" src="scripts/ui.js"></script>
+    <script type="module" src="scripts/handtrack.js"></script>
+    <script type="module" src="scripts/main.js"></script>
+</body>
+</html> 
